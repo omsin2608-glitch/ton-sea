@@ -21,7 +21,7 @@
     [11.0, { ...REST, _d: .7 }],
     [12.0, { armF: [-32, -345], handF: null, fistF: true, elbF: -1, face: FACE('half', 'smile', -.4, -.3), nod: .05, _d: .7 }],   // hand across the chest to the towel's end
     [12.6, { towelPull: 1, _d: .2 }],                                                                                          // takes hold
-    [12.85, { armF: [-24, -322], _d: .3 }], [13.2, { armF: [-32, -345], _d: .3 }],                                             // tugs it straight
+    [12.85, { armF: [-6, -316], _d: .35 }], [13.25, { armF: [-30, -343], _d: .3 }],                                             // tugs the end down-across: the towel stretches shoulder→fist
     [13.45, { towelPull: 0, fistF: false, _d: .35 }],                                                                          // lets go: the end drops back
     [13.8, { ...REST, _d: .7 }],
   ];
