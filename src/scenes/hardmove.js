@@ -6,7 +6,7 @@
   const CX = 760, GY = 1030, K = 1.4;
   const T0 = [148, -274], HOLD = [7.9, 10.7], WIPE = [8.1, 10.5];
   const FACE = (eyes, mouth, look = .7, brow = 0, tilt = 0) => ({ eyes, mouth, look, brow, tilt });
-  const REST = { ...HANG_T, lean: 0, nod: 0, fistF: false, fistB: false, bFront: false, elbF: 1, elbB: 1, propF: null, face: FACE('half', 'smile', .5, -.2) };
+  const REST = { ...HANG_T, lean: 0, nod: 0, fistF: false, fistB: false, bFront: false, elbF: 1, elbB: 1, propF: null, towelPull: 0, face: FACE('half', 'smile', .5, -.2) };
   const KEYS = [
     [0, REST],
     [.8, { armF: [172, -470], handF: -1.0, lean: .1, nod: -.1, face: FACE('open', 'o', .9, .5), _d: .7 }],                    // reach UP
@@ -19,8 +19,10 @@
     [HOLD[0], { propF: 'cloth', _d: 0 }],                                                                                      // picked up (hand covers it)
     [HOLD[1], { propF: null, _d: 0 }],                                                                                         // put back
     [11.0, { ...REST, _d: .7 }],
-    [12.0, { armF: [-30, -360], handF: null, fistF: true, elbF: -1, face: FACE('half', 'smile', -.4, -.3), nod: .05, _d: .7 }],   // hand across the chest to the shoulder towel
-    [12.9, { armF: [-30, -350], _d: .25 }], [13.2, { armF: [-30, -362], _d: .25 }],                                             // a small tug
+    [12.0, { armF: [-32, -345], handF: null, fistF: true, elbF: -1, face: FACE('half', 'smile', -.4, -.3), nod: .05, _d: .7 }],   // hand across the chest to the towel's end
+    [12.6, { towelPull: 1, _d: .2 }],                                                                                          // takes hold
+    [12.85, { armF: [-24, -322], _d: .3 }], [13.2, { armF: [-32, -345], _d: .3 }],                                             // tugs it straight
+    [13.45, { towelPull: 0, fistF: false, _d: .35 }],                                                                          // lets go: the end drops back
     [13.8, { ...REST, _d: .7 }],
   ];
   const move = lt => {
@@ -31,6 +33,9 @@
       p.armF = [p.armF[0] + env * 28 * Math.sin(a), p.armF[1] - env * 4 * (1 - Math.cos(2 * a))];
       p.lean = p.lean + env * .02 * Math.sin(a);
     }
+    p.towelGrip = [p.armF[0], p.armF[1] + 6];                                 // the towel's end sits in the fist
+    const r = lt - 13.45;                                                        // after letting go the end swings and settles
+    p.towelSwing = r > 0 ? 9 * Math.exp(-r * 3) * Math.sin(r * 9) : 0;
     return { t: lt, ...p };
   };
   const X = x => CX + x * K, Y = y => GY + y * K;

@@ -249,10 +249,20 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
     sh([[-22, -290], [10, -290], [10, -250], [-22, -250]], C.apronDk, { curv: .1, sw: .7 });   // pocket
     // towel over the left shoulder
     if (o.towel !== false) {
-      // draped over the shoulder and down the chest, inside the body's outline (hanging off the side it read as a third arm)
-      sh([[-50, -402 + sy], [-22, -413 + sy], [-19, -372], [-23, -336], [-47, -332], [-44, -372]], C.towel, { curv: .35, sw: .9 });
-      ln([[-44, -346], [-22, -349]], 1, C.towelLine); ln([[-44, -353], [-21, -356]], .6, C.towelLine);
-      ln([[-36, -404 + sy], [-33, -380]], .5, '#D8CFBF');                                                      // fold
+      // a soft towel: the fold rides the shoulder (body space), the hanging end falls plumb in ground space (gravity), and
+      // a hand can hold it: o.towelGrip = ground-local point of the fist, o.towelPull 0..1 = how much the hand has it
+      const TL = xf(-50, -402 + sy), TR = xf(-21, -413 + sy), HL = xf(-48, -384), HR = xf(-20, -386), H = mid(HL, HR);
+      const LEN = 50, pull = clamp(o.towelPull || 0, 0, 1);
+      let B = add(H, [o.towelSwing || 0, LEN]);
+      if (pull > 0 && o.towelGrip) B = mid(B, o.towelGrip, pull);
+      const dv = sub(B, H);
+      if (Math.hypot(dv[0], dv[1]) > LEN * 1.35) B = add(H, unit(dv), LEN * 1.35);   // cloth does not stretch past this
+      const d = unit(sub(B, H)), n = [-d[1], d[0]], BL = add(B, n, 13), BR = add(B, n, -13);
+      bare(() => {
+        sh([TL, TR, HR, mid(HR, BR), BR, BL, mid(HL, BL), HL], C.towel, { curv: .35, sw: .9 });
+        ln([mid(HL, BL, .72), mid(HR, BR, .72)], 1, C.towelLine); ln([mid(HL, BL, .82), mid(HR, BR, .82)], .6, C.towelLine);
+        ln([mid(TL, TR), H], .5, '#D8CFBF');                                                                    // fold
+      });
     }
     if (bFront) gB = bare(() => tonArm(shB, armB, o.elbB ?? 1, o.handB, o.fistB, o.propB, o.rotB, tt, o.lenB));
     // right arm (front)
