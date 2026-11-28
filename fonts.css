@@ -1,0 +1,5 @@
+/* Local copies of the Google Fonts studio.html asks for, so rendering works offline. */
+@font-face{font-family:'Permanent Marker';font-weight:400;font-display:block;src:url(node_modules/@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Charm';font-weight:700;font-display:block;src:url(node_modules/@fontsource/charm/files/charm-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:block;src:url(node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2) format('woff2')}
+@font-face{font-family:'Patrick Hand';font-weight:400;font-display:block;src:url(node_modules/@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2) format('woff2')}

@@ -140,6 +140,10 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
       sh(M([[-26, -4], [-10, -14], [14, -12], [30, -2], [26, 12], [6, 16], [-18, 14]]), C.towel, { curv: .5, sw: .9 });
       ln(M([[-20, 8], [0, 10], [22, 6]]), 1, C.towelLine);
       ln(M([[-8, -8], [2, 2], [-2, 12]]), .5, '#BDB2A0');
+    } else if (kind === 'cloth') {                            // a separate pale bar cloth for wiping, so the shoulder towel stays put
+      sh(M([[-30, -2], [-14, -12], [16, -12], [32, -2], [28, 10], [4, 14], [-22, 12]]), '#C9D6DA', { curv: .5, sw: .9 });
+      ln(M([[-20, 6], [0, 8], [22, 4]]), 1, '#7E97A0');
+      ln(M([[-8, -8], [2, 1], [-2, 10]]), .5, '#9AB0B8');
     } else if (kind === 'towel') {                            // the towel hangs from the fist in soft folds
       const T = a => M(a.map(([u, v]) => [u - 200, v + 344]));
       sh(T([[190, -352], [212, -352], [230, -320], [244, -270], [246, -212], [234, -204], [220, -212], [206, -202], [192, -210], [178, -204], [174, -256], [180, -312]]), C.towel, { curv: .45, sw: .9 });
@@ -489,6 +493,8 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
     paint(ellPts(x, y, 36 * k * (.4 + q), 6 * k * (.4 + q), 16, 0), { wash: col, washOp: 120 * (1 - q), ink: null });
   }
   window.ton = ton; window.mai = mai; window.splash = splash;
+  // draw a prop at rest on a set: origin (x, y) on screen, scale k, grip point (gx, gy) in local units (same as a held prop)
+  window.propAt = (kind, x, y, k, gx, gy) => { X = x; Y = y; K = k; F = 1; XS = []; prop(kind, [gx, gy], 0, 0); };
   window.tonHead = (x, y, k, e, f = 1) => { X = x; Y = y; K = k; F = f; XS = []; tonHead(e); seen('ton', P(0, -480)); };
   window.maiHead = (x, y, k, e, f = 1) => { X = x; Y = y; K = k; F = f; XS = []; maiHead(e); seen('mai', P(0, -440)); };
 })();
