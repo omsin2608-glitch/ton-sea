@@ -59,7 +59,7 @@
     const camX = V * t, S = p => [p[0] - camX + CX, p[1]];          // world → screen (the camera tracks him)
     const hip = [V * t, GY - HIP_H - bobAt(t) + .014 * HT];
     const lean = .02;
-    const chest = add(hip, rot([0, -.25 * HT], lean)), head = add(hip, rot([.006 * HT, -.415 * HT], lean));   // the head sits clear above the torso, a small neck gap
+    const chest = add(hip, rot([0, -.25 * HT], lean)), head = add(hip, rot([.006 * HT, -.397 * HT], lean));   // the head sits clear above the torso, a small neck gap
     const LW = .062 * HT;                                            // limb thickness
     const leg = (ph, col) => {
       const f = foot(t, ph), [kn, an] = ik(hip, f.ank, THIGH, SHIN, -1);   // the knee bends forward
