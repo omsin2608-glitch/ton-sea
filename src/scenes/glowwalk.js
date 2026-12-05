@@ -51,6 +51,16 @@
     const s = (u - .6) / .4; return [0, -D / 2 + D * ease(s) - 16 * Math.sin(Math.PI * s)]; };
   const bobAt = t => 4.5 * (1 - Math.cos(4 * Math.PI * t / TC)) / 2;
   const swayAt = t => Math.sin(TAU * t / TC);
+  // arms: hang almost straight and swing from the shoulder, opposite the legs and a beat behind them. In this front view
+  // a forward swing comes at the camera, so the arm foreshortens (shorter, hand a little higher and inward); a back swing
+  // takes the hand slightly out to the side. Hands stay open and loose, angled with the swing.
+  const arms = t => {
+    const a = TAU * (t / TC - .07), sF = Math.cos(a), sB = -sF;                        // +1 = full forward swing
+    const one = (sgn, s) => ({ tg: [sgn * (60 - 9 * Math.max(s, 0) + 7 * Math.max(-s, 0)), -226 - 16 * Math.max(s, 0) - 5 * Math.max(-s, 0)],
+      len: 1 - .11 * Math.max(s, 0), hand: Math.PI / 2 - sgn * (.12 + .28 * s) });
+    const F = one(1, sF), B = one(-1, sB);
+    return { armF: F.tg, lenF: F.len, handF: F.hand, fistF: false, elbF: 1, armB: B.tg, lenB: B.len, handB: B.hand, fistB: false, elbB: 1 };
+  };
   LOOPS.glowwalk = t => {
     P0 = window.paint; L0 = window.inkLine; n = 0; tick = Math.floor(t * 8); lamps = [];
     window.GRADE = grade;
@@ -82,7 +92,7 @@
       const lag = .12, lift = (bob - bobAt(t - lag)) * 2.2, side = -(sw - swayAt(t - lag)) * 9;
       boilSeed('ton' + tick);
       ton(gx + sw * 7 * K, gy, K, {}, 1, { ...HANG_T, t, stride: 1e-3, feet, kneeFwd: true, bob, lean: -.022 * sw, nod: .02,
-        armF: [62 - 4 * fw[0], -244 + 9 * fw[0]], armB: [-62 + 4 * fw[1], -244 + 9 * fw[1]],
+        ...arms(t),
         towelSwing: side, towelBend: side * .4, towelLift: lift, face: { eyes: 'half', mouth: 'smile', look: 0, brow: -.2 }, id: 1 });
     } finally { window.paint = P0; window.inkLine = L0; }
   };
