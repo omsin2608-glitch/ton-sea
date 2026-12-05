@@ -12,8 +12,8 @@
   const BLACK = '#0A0A0E', FAR = '#2A2B36';                     // near limbs and body / far limbs (a shade lighter so overlaps read)
   const GY = 905, HT = 600, CX = 900;                            // ground line, figure height, where the camera keeps him
   // body lengths (px)
-  const THIGH = .245 * HT, SHIN = .245 * HT, ANK = .045 * HT, FOOT = .15 * HT, UARM = .17 * HT, FARM = .15 * HT;
-  const HIP_H = ANK + (THIGH + SHIN) * .985;                    // hip height standing tall
+  const THIGH = .265 * HT, SHIN = .26 * HT, ANK = .045 * HT, FOOT = .15 * HT, UARM = .17 * HT, FARM = .15 * HT;
+  const HIP_H = ANK + (THIGH + SHIN) * .998;                    // hip height standing tall
   // gait: cycle TC, stance fraction ST, reach R (how far the heel lands ahead of the hip), ground speed V
   const TC = 1.1, ST = .62, R = .22 * HT, V = 2 * R / (ST * TC);
   const smooth = x => x * x * (3 - 2 * x);
@@ -44,11 +44,11 @@
     const s = (u - ST) / (1 - ST);                                   // swing: from toe-off to the next heel strike
     const x0 = hipAt(n) + R - HEEL + TOE, x1 = hipAt(n + 1) + R;     // toe at lift-off → heel at the next strike
     const p0 = add([x0, GY], rot([-TOE, -ANK], .62)), p1 = add([x1, GY], rot([-HEEL, -ANK], -.32));
-    const k = smooth(s), lift = .085 * HT * Math.sin(Math.PI * Math.min(1, s * 1.1)) * (1 - .6 * smooth(clamp((s - .7) / .3, 0, 1)));
+    const k = smooth(s), lift = .07 * HT * Math.sin(Math.PI * Math.min(1, s / .55)) + .012 * HT * Math.sin(Math.PI * clamp((s - .4) / .55, 0, 1));   // the foot clears the ground most just after toe-off (heel kicks up behind), then skims low and reaches
     const pitch = lerp(-.62, .32, smooth(clamp(s / .85, 0, 1))) * (s < .3 ? 1 : 1);
     return { ank: [lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k) - lift], pitch, plant: false };
   }
-  const bobAt = t => .028 * HT * (1 - Math.cos(4 * Math.PI * (t / TC - .1))) / 2;   // lowest just after each contact
+  const bobAt = t => .014 * HT * (1 - Math.cos(4 * Math.PI * (t / TC - .1))) / 2;   // lowest just after each contact
 
   // ---------- flat vector drawing on the 2D canvas ----------
   let c;
@@ -57,9 +57,9 @@
 
   function figure(t) {
     const camX = V * t, S = p => [p[0] - camX + CX, p[1]];          // world → screen (the camera tracks him)
-    const hip = [V * t, GY - HIP_H - bobAt(t) + .028 * HT];
-    const lean = .05;
-    const chest = add(hip, rot([0, -.27 * HT], lean)), head = add(hip, rot([.012 * HT, -.38 * HT], lean * .8));
+    const hip = [V * t, GY - HIP_H - bobAt(t) + .014 * HT];
+    const lean = .02;
+    const chest = add(hip, rot([0, -.25 * HT], lean)), head = add(hip, rot([.006 * HT, -.415 * HT], lean));   // the head sits clear above the torso, a small neck gap
     const LW = .062 * HT;                                            // limb thickness
     const leg = (ph, col) => {
       const f = foot(t, ph), [kn, an] = ik(hip, f.ank, THIGH, SHIN, -1);   // the knee bends forward
@@ -77,7 +77,7 @@
     };
     c.save(); c.filter = 'blur(6px)'; c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(CX + .01 * HT, GY + 6, .16 * HT, .016 * HT, 0, 0, TAU); c.fill(); c.restore();
     arm(0, FAR); leg(.5, FAR);                                       // far side first
-    cap([S(add(hip, rot([0, -.01 * HT], lean))), S(chest)], .15 * HT, BLACK);   // pill torso
+    cap([S(add(hip, rot([0, -.02 * HT], lean))), S(chest)], .14 * HT, BLACK);   // pill torso
     dot(S(head), .068 * HT, BLACK);                                  // round head, no face
     leg(0, BLACK); arm(.5, BLACK);
   }
