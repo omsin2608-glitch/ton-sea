@@ -256,7 +256,8 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
       let B = add(H, [o.towelSwing || 0, LEN]);
       if (pull > 0 && o.towelGrip) B = mid(B, o.towelGrip, pull);
       const dv = sub(B, H);
-      if (Math.hypot(dv[0], dv[1]) > LEN * 1.35) B = add(H, unit(dv), LEN * 1.35);   // cloth does not stretch past this
+      const MAXL = LEN * (1.35 + 1.4 * pull);                                         // held, the end can be lifted (the fold slides over the shoulder)
+      if (Math.hypot(dv[0], dv[1]) > MAXL) B = add(H, unit(dv), MAXL);
       const d = unit(sub(B, H)), n = [-d[1], d[0]], BL = add(B, n, 13), BR = add(B, n, -13);
       bare(() => {
         sh([TL, TR, HR, mid(HR, BR), BR, BL, mid(HL, BL), HL], C.towel, { curv: .35, sw: .9 });
