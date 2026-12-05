@@ -76,6 +76,7 @@
     const F = one(1, sF), B = one(-1, sB);
     return { armF: F.tg, lenF: F.len, handF: F.hand, fistF: false, elbF: 1, armB: B.tg, lenB: B.len, handB: B.hand, fistB: false, elbB: 1 };
   };
+  window.GLOWWALK = { HY, VX, A, ZT, SC, G, TC, V, gait, bobAt, swayAt, arms };   // the approved walk, shared with other test scenes (shadowalley.js)
   LOOPS.glowwalk = t => {
     P0 = window.paint; L0 = window.inkLine; n = 0; tick = Math.floor(t * 8); lamps = [];
     window.GRADE = grade;

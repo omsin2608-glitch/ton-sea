@@ -11,7 +11,7 @@
 //            handF / handB: hand angle (rad) or null = along the forearm; fistF / fistB: true = closed grip;
 //            lenF / lenB: arm length factor (< 1 foreshortens an arm bent toward the camera).
 //   ton:     propF / propB: 'cup'|'kettle'|'rag'|'glass'|'towel' with rotF / rotB (rad, kettle + = pour), towel: false (off
-//            the shoulder), sit 0..1 with seat (px above the ground, default 150), stride -1..1 (a step, front foot forward).
+//            the shoulder), apron: false (no apron), sit 0..1 with seat (px above the ground, default 150), stride -1..1 (a step, front foot forward).
 //   mai:     sit 0..1 with seat (default 110); gait: 'run'|'walk' with ph (cycle phase) and go 0..1 (blend in);
 //            feet: [[x, y], [x, y]] sole targets (back, front) when not walking; toe: [a, a] foot angles (+ = toe down);
 //            umb: 'up'|'low'|'bundle'|null with umbA (rad about the grip), cup: true (glass in both hands) with sip 0..1,
@@ -249,6 +249,7 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
     sh([[-54, -396 + sy], [-22, -414], [22, -414], [54, -396 + sy], [60, -310], [50, -250], [-50, -250], [-60, -310]], C.tonShirt, { curv: .45 });
     ln([[0, -414], [0, -386]], .6, C.tonShirtDk);
     flat([[30, -400], [54, -394], [58, -312], [48, -258], [34, -258]], C.tonShirtDk, 150, .4);                // shirt shade
+    if (o.apron !== false) {                                         // apron: false = a plain shirt (shadowalley.js)
     if (sit) {                                                       // seated: the apron falls over the lap toward the knees
       const kx = lerp(48, 120, sit);
       sh([[-38, -372], [38, -372], [46, -262], [kx, -250], [kx + 4, -222], [10, -226], [-46, -236]], C.apron, { curv: .25 });
@@ -263,6 +264,7 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
     }
     ln([[-30, -372], [-24, -410]], 1.2, C.apronDk); ln([[30, -372], [24, -410]], 1.2, C.apronDk);
     sh([[-22, -290], [10, -290], [10, -250], [-22, -250]], C.apronDk, { curv: .1, sw: .7 });   // pocket
+    }
     // towel over the left shoulder
     if (o.towel !== false) {
       // a soft towel: the fold rides the shoulder (body space), the hanging end falls plumb in ground space (gravity), and
