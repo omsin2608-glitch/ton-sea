@@ -212,14 +212,27 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
       feet = [[lerp(-22 - st * 40, 70, sit), 0], [lerp(22 + st * 50, 104, sit), 0]];
       if (o.feet) feet = o.feet;                                  // explicit feet (ground-local), e.g. a walk cycle with lifted steps
       XS = [body];
-      const hips = [xf(-20, -236), xf(20, -236)];
+      const ht = (o.hipTilt || 0) * 5;                            // hipTilt -1..1: the pelvis drops on the swing-leg side (+ = right hip down)
+      const hips = [xf(-20, -236 - ht), xf(20, -236 + ht)];
       XS = [];
-      for (const i of [0, 1]) {
-        const an = add(feet[i], [0, -16]);
-        // o.kneeFwd (front view walking): the knee comes toward the camera, so the leg foreshortens instead of bowing sideways
-        const kn = o.kneeFwd ? add(mid(hips[i], an, .53), [i ? 3 : -3, 0]) : ik(hips[i], an, lerp(118, 112, sit), 104, -1)[0];
-        paint(ribbon([P(...hips[i]), P(...kn), P(...an)], 46 * K, 30 * K), { wash: i ? C.trousers : '#332E38', ink: C.ink, sw: C.swK });
-        sh([add(feet[i], [-22, -18]), add(feet[i], [16, -18]), add(feet[i], [26, 0]), add(feet[i], [-24, 0])], C.shoe, { curv: .4, sw: .9 });
+      for (const i of (o.kneeFwd && feet[0][1] > feet[1][1]) ? [1, 0] : [0, 1]) {   // front walk: the nearer foot last
+        if (o.kneeFwd) {
+          // front view walking: the knee comes toward the camera, so the leg foreshortens instead of bowing sideways.
+          // o.kneeBend [b, b] 0..1 bends it (the knee comes at the lens and turns out a touch); o.footK [k, k] scales
+          // each shoe with its depth (nearer = bigger); o.toeUp [a, a] 0..1 tips the toe up so the sole shows (heel strike);
+          // o.heelUp [a, a] 0..1 lifts the heel at push-off (the shoe tips toe-down: more of its top shows, the sole hides)
+          const b = o.kneeBend?.[i] || 0, fk = o.footK?.[i] || 1, tu = o.toeUp?.[i] || 0, hu = o.heelUp?.[i] || 0, sd = i ? 1 : -1;
+          const an = add(feet[i], [0, -16 * fk]);
+          const kn = add(mid(hips[i], an, .5 - .06 * b), [sd * (3 + 7 * b), 4 * b]);
+          paint(ribbon([P(...hips[i]), P(...kn), P(...an)], 46 * K, 30 * K * Math.sqrt(fk)), { wash: i ? C.trousers : '#332E38', ink: C.ink, sw: C.swK });
+          const f = feet[i], top = -18 * fk * (1 + .25 * hu - .2 * tu), fw = fk * (1 - .12 * hu);
+          sh([add(f, [-22 * fw, top]), add(f, [16 * fw, top]), add(f, [26 * fw, 0]), add(f, [-24 * fw, 0])], C.shoe, { curv: .4, sw: .9 });
+          if (tu > .05) sh([add(f, [-23 * fw, -1]), add(f, [25 * fw, -1]), add(f, [21 * fw, 9 * tu * fk]), add(f, [-19 * fw, 9 * tu * fk])], '#3A2A24', { curv: .5, sw: .7 });
+        } else {
+          const an = add(feet[i], [0, -16]), kn = ik(hips[i], an, lerp(118, 112, sit), 104, -1)[0];
+          paint(ribbon([P(...hips[i]), P(...kn), P(...an)], 46 * K, 30 * K), { wash: i ? C.trousers : '#332E38', ink: C.ink, sw: C.swK });
+          sh([add(feet[i], [-22, -18]), add(feet[i], [16, -18]), add(feet[i], [26, 0]), add(feet[i], [-24, 0])], C.shoe, { curv: .4, sw: .9 });
+        }
       }
       XS = [body];
       sh([[-42, -270], [42, -270], [46, -226], [-46, -226]], C.trousers, { curv: .3 });                    // seat of the trousers

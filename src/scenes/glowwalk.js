@@ -44,20 +44,35 @@
   // the street in perspective: ground point at depth z (Ton stands at z = ZT) and world x wx
   const HY = 470, VX = 960, A = 2240, ZT = 4, SC = 5.2;
   const G = (wx, z) => [VX + wx * SC / z, HY + A / z];
-  // walk (front view): each foot plants for 60 % of the cycle and slides back (up the screen) with the ground,
-  // then swings forward (down the screen) with a lift; the body drops at each contact and shifts over the planted foot
-  const TC = 1.05, V = .55, D = A * V / (ZT * ZT) / (SC / ZT) * .6 * TC;              // stance travel = ground speed under Ton × stance time
-  const foot = u => { u = frac(u); if (u < .6) return [0, D / 2 - D * u / .6];
-    const s = (u - .6) / .4; return [0, -D / 2 + D * ease(s) - 16 * Math.sin(Math.PI * s)]; };
-  const bobAt = t => 4.5 * (1 - Math.cos(4 * Math.PI * t / TC)) / 2;
-  const swayAt = t => Math.sin(TAU * t / TC);
-  // arms: hang almost straight and swing from the shoulder, opposite the legs and a beat behind them. In this front view
-  // a forward swing comes at the camera, so the arm foreshortens (shorter, hand a little higher and inward); a back swing
-  // takes the hand slightly out to the side. Hands stay open and loose, angled with the swing.
+  // walk (front view): each foot plants for 60 % of the cycle and slides back (up the screen) with the ground, then
+  // swings forward (down the screen): the knee bends and comes at the lens, the foot clears the ground early in the swing,
+  // reaches, tips its toe up and strikes heel first. The heel peels up before push-off. A foot nearer the camera is lower
+  // on screen and a little bigger. The body is lowest at each contact and highest over the planted foot, shifts its weight
+  // over that foot, and the pelvis drops on the swing side; the head stays level.
+  // Ground speed V and cycle TC give a real stride (the old V = .55 made shuffling half-steps).
+  const TC = 1.1, V = .95, D = A * V / (ZT * ZT) / (SC / ZT) * .6 * TC;               // stance travel = ground speed under Ton × stance time
+  const ST = .6, smooth = x => x * x * (3 - 2 * x);
+  const gait = u => {                                                                   // one leg at phase u (0 = heel strike)
+    u = frac(u);
+    if (u < ST) {
+      const k = u / ST;
+      return { y: D / 2 - D * k, bend: .2 * Math.sin(Math.PI * Math.min(1, u / .3)) + .35 * seg(u, .44, ST),   // loading give, then the knee breaks for push-off
+        toe: .7 * Math.max(0, 1 - u / .06), heel: seg(u, .38, ST) };
+    }
+    const s = (u - ST) / (1 - ST);
+    return { y: -D / 2 + D * smooth(s), lift: 20 * Math.sin(Math.PI * Math.min(1, s * 1.25)) * (1 - seg(s, .8, 1)),
+      bend: lerp(.35, .05, s) + .65 * Math.sin(Math.PI * Math.min(1, s / .75)),
+      toe: seg(s, .7, .95), heel: .6 * (1 - seg(s, 0, .3)) };
+  };
+  const bobAt = t => 6 * (1 - Math.cos(4 * Math.PI * (t / TC - .04))) / 2;
+  const swayAt = t => -Math.sin(TAU * t / TC - .31);                                 // -1 = over the left foot, +1 = over the right
+  // arms: hang loose and swing from the shoulder, opposite the legs and a beat behind them. A forward swing comes at the
+  // camera, so the arm foreshortens, the elbow gives a little and the hand rises and drifts in; a back swing takes the hand
+  // a touch out and up behind the hip. Hands stay open and loose, angled with the swing.
   const arms = t => {
-    const a = TAU * (t / TC - .07), sF = Math.cos(a), sB = -sF;                        // +1 = full forward swing
-    const one = (sgn, s) => ({ tg: [sgn * (60 - 9 * Math.max(s, 0) + 7 * Math.max(-s, 0)), -226 - 16 * Math.max(s, 0) - 5 * Math.max(-s, 0)],
-      len: 1 - .11 * Math.max(s, 0), hand: Math.PI / 2 - sgn * (.12 + .28 * s) });
+    const a = TAU * (t / TC - .08), sF = Math.cos(a), sB = -sF;                        // +1 = full forward swing
+    const one = (sgn, s) => { const f = Math.max(s, 0), r = Math.max(-s, 0);
+      return { tg: [sgn * (62 - 16 * f + 9 * r), -224 - 34 * f - 10 * r], len: 1 - .17 * f, hand: Math.PI / 2 - sgn * (.1 + .32 * s) }; };
     const F = one(1, sF), B = one(-1, sB);
     return { armF: F.tg, lenF: F.len, handF: F.hand, fistF: false, elbF: 1, armB: B.tg, lenB: B.len, handB: B.hand, fistB: false, elbB: 1 };
   };
@@ -86,12 +101,14 @@
         lamps.push([lc[0], lc[1], 150 * s]);
       }
       // Ton
-      const [gx, gy] = G(0, ZT), K = SC / ZT, sw = swayAt(t), bob = bobAt(t);
-      const feet = [foot(t / TC), foot(t / TC + .5)].map((f, i) => [(i ? 17 : -17) - sw * 4, f[1]]);
-      const fw = [0, 1].map(i => -foot(t / TC + i * .5)[1] / (D / 2));                     // how far each foot is behind (+) / ahead (-)
+      const [gx, gy] = G(0, ZT), K = SC / ZT, sw = swayAt(t), bob = bobAt(t), SH = 8;
+      const g = [gait(t / TC), gait(t / TC + .5)];
+      const feet = g.map((f, i) => [(i ? 15 : -15) - sw * SH, f.y - (f.lift || 0)]);   // planted feet stay put in the world
+      const footK = g.map(f => 1 + f.y * K / 560);                                     // depth: nearer = bigger
       const lag = .12, lift = (bob - bobAt(t - lag)) * 2.2, side = -(sw - swayAt(t - lag)) * 9;
       boilSeed('ton' + tick);
-      ton(gx + sw * 7 * K, gy, K, {}, 1, { ...HANG_T, t, stride: 1e-3, feet, kneeFwd: true, bob, lean: -.022 * sw, nod: .02,
+      ton(gx + sw * SH * K, gy, K, {}, 1, { ...HANG_T, t, stride: 1e-3, feet, kneeFwd: true, bob, lean: .018 * sw, nod: .02 - .012 * sw,
+        hipTilt: -sw, kneeBend: g.map(f => f.bend), footK, toeUp: g.map(f => f.toe), heelUp: g.map(f => f.heel),
         ...arms(t),
         towelSwing: side, towelBend: side * .4, towelLift: lift, face: { eyes: 'half', mouth: 'smile', look: 0, brow: -.2 }, id: 1 });
     } finally { window.paint = P0; window.inkLine = L0; }
