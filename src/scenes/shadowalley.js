@@ -1,7 +1,6 @@
 // shadowalley.js: first look at a new character, an all-black figure, walking down a back alley at night (ตรอกซอย).
 // The figure reuses Ton's rig and the approved walk from glowwalk.js (stride, heel strike, weight shift, hip drop, arm
-// swing), but every wash is remapped to near-black (each part keeps a faint step of its own value so the silhouette
-// still reads), the outline turns into a cool dim rim, the towel is off, and the eyes glow pale.
+// swing), drawn as one flat black 2D shape: no face, no outline, no inner detail; towel and apron off.
 // The alley: two wet walls closing toward a warm lit opening far behind, so the black figure reads as a backlit
 // silhouette. Pipes, AC boxes, doors and a few lit windows recede past as the camera dollies back with him; wires sag
 // overhead; puddles catch the light. GRADE adds bulb halos, a soft bloom and a vignette.
@@ -16,8 +15,6 @@
   // ---------- palette ----------
   const SKY = '#141A33', WALL_L = '#2A2540', WALL_R = '#232B44', WALL_DK = '#171628', GROUND = '#1B1B2A', WET = '#3B3A55';
   const WARM = '#FFC97A', WARM2 = '#F29A55', NEON = '#FF5FA2', TEAL = '#4FD6C8', LINE = '#0E0C16';
-  const RIM = '#55607A', EYE = '#F4F0E6';                        // the figure's outline and its glowing eyes
-  const blackOf = c => { const a = hex(c); if (!a) return c; const v = 8 + lum(a) * 17; return toHex([v * .95, v * .92, v * 1.12]); };
 
   // ---------- the alley in perspective (same street camera as glowwalk: ground point at depth z, world x) ----------
   const WX = 330, WH = 1150;                                     // half-width and wall height (world units)
@@ -112,25 +109,25 @@
   const z0key = (sd, z, cz) => Math.floor((z + cz) / REP) * 7.1 + sd * 3.3;
 
   // ---------- the figure: Ton's rig, painted black ----------
-  let P0;
-  const blackPaint = (pts, o = {}) => {
-    if (o.wash === RIM && o.ink === null) { P0(pts, { ...o, wash: EYE }); return; }      // pupils: the only light in the figure
-    if (o.wash === '#FFF6E8') { P0(pts, { ...o, wash: '#FFFFFF' }); return; }
-    P0(pts, { ...o, wash: o.wash && blackOf(o.wash), ink: o.ink === null ? null : RIM });
-  };
+  // v2 (KIN): no face, no features, no outline: one flat 2D black shape. Every wash of the rig turns into the same opaque
+  // black, outlines and detail lines are dropped, so the parts merge into a single silhouette.
+  const BLACK = '#07060B';
+  let P0, L0;
+  const blackPaint = (pts, o = {}) => { if (o.wash) P0(pts, { wash: BLACK, washOp: 255, ink: null, curv: o.curv }); };
+  const noLine = () => {};
   function figure(t) {
     const [gx, gy] = G(0, ZT), K = SC / ZT, sw = swayAt(t), bob = bobAt(t), SH = 8;
     const g = [gait(t / TC), gait(t / TC + .5)];
     const feet = g.map((f, i) => [(i ? 15 : -15) - sw * SH, f.y - (f.lift || 0)]);
     const footK = g.map(f => 1 + f.y * K / 560);
     paint(ellPts(gx + sw * SH * K, gy + 4, 120 * K, 14 * K, 18), { wash: '#08070E', washOp: 160, ink: null });   // contact shadow
-    const ink0 = CAST.ink; P0 = window.paint; CAST.ink = RIM; window.paint = blackPaint;
+    P0 = window.paint; L0 = window.inkLine; window.paint = blackPaint; window.inkLine = noLine;
     try {
       boilSeed('shadow' + Math.floor(t * 8));
       ton(gx + sw * SH * K, gy, K, {}, 1, { ...HANG_T, t, stride: 1e-3, feet, kneeFwd: true, bob, lean: .018 * sw, nod: .02 - .012 * sw,
         hipTilt: -sw, kneeBend: g.map(f => f.bend), footK, toeUp: g.map(f => f.toe), heelUp: g.map(f => f.heel),
-        ...arms(t), towel: false, apron: false, face: { eyes: 'open', mouth: 'flat', look: 0, brow: 0 }, id: 7 });
-    } finally { window.paint = P0; CAST.ink = ink0; }
+        ...arms(t), towel: false, apron: false, face: { eyes: 'closed', mouth: 'flat', blink: false }, id: 7 });
+    } finally { window.paint = P0; window.inkLine = L0; }
   }
 
   let tmp = null;
