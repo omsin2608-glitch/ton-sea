@@ -210,6 +210,7 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
     } else {
       const st = o.stride || 0;
       feet = [[lerp(-22 - st * 40, 70, sit), 0], [lerp(22 + st * 50, 104, sit), 0]];
+      if (o.feet) feet = o.feet;                                  // explicit feet (ground-local), e.g. a walk cycle with lifted steps
       XS = [body];
       const hips = [xf(-20, -236), xf(20, -236)];
       XS = [];

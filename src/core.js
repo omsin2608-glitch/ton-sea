@@ -296,6 +296,7 @@ function composite(t) {
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   c.drawImage(drawingContext.canvas, 0, 0, W, H);
   if (typeof XF_A !== 'undefined' && XF_A > 0) { c.globalAlpha = XF_A; c.drawImage(xfC, 0, 0); c.globalAlpha = 1; }   // dissolve
+  if (window.GRADE) { c.save(); window.GRADE(c); c.restore(); }              // optional whole-picture grade (glowwalk.js)
   drawLetters(c);
   if (typeof drawOverlay === 'function') drawOverlay(c, t);                 // titles.js: titles and subtitles
   c.globalCompositeOperation = 'multiply'; c.drawImage(grainC, 0, 0);
