@@ -215,7 +215,9 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
       const hips = [xf(-20, -236), xf(20, -236)];
       XS = [];
       for (const i of [0, 1]) {
-        const [kn] = ik(hips[i], add(feet[i], [0, -16]), lerp(118, 112, sit), 104, -1), an = add(feet[i], [0, -16]);
+        const an = add(feet[i], [0, -16]);
+        // o.kneeFwd (front view walking): the knee comes toward the camera, so the leg foreshortens instead of bowing sideways
+        const kn = o.kneeFwd ? add(mid(hips[i], an, .53), [i ? 3 : -3, 0]) : ik(hips[i], an, lerp(118, 112, sit), 104, -1)[0];
         paint(ribbon([P(...hips[i]), P(...kn), P(...an)], 46 * K, 30 * K), { wash: i ? C.trousers : '#332E38', ink: C.ink, sw: C.swK });
         sh([add(feet[i], [-22, -18]), add(feet[i], [16, -18]), add(feet[i], [26, 0]), add(feet[i], [-24, 0])], C.shoe, { curv: .4, sw: .9 });
       }
@@ -254,16 +256,19 @@ const sway = o => o.t === undefined ? 0 : .01 * Math.sin(o.t * 1.05 + (o.id || 0
       // a hand can hold it: o.towelGrip = ground-local point of the fist, o.towelPull 0..1 = how much the hand has it
       const TL = xf(-50, -402 + sy), TR = xf(-21, -413 + sy), HL = xf(-48, -384), HR = xf(-20, -386), H = mid(HL, HR);
       const LEN = 50, pull = clamp(o.towelPull || 0, 0, 1);
-      let B = add(H, [o.towelSwing || 0, LEN]);
+      let B = add(H, [o.towelSwing || 0, LEN + (o.towelLift || 0)]);   // towelSwing / towelLift: the end lagging the body's motion
       if (pull > 0 && o.towelGrip) B = mid(B, o.towelGrip, pull);
       const dv = sub(B, H);
       const MAXL = LEN * (1.35 + 1.4 * pull);                                         // held, the end can be lifted (the fold slides over the shoulder)
       if (Math.hypot(dv[0], dv[1]) > MAXL) B = add(H, unit(dv), MAXL);
       const d = unit(sub(B, H)), n = [-d[1], d[0]], BL = add(B, n, 13), BR = add(B, n, -13);
+      // soft cloth: the middle bows with o.towelBend (it lags less than the end), the sides belly out, the hem sags
+      const M = add(mid(H, B, .5), [(o.towelBend || 0), 0]), ML = add(M, n, 14.5), MR = add(M, n, -14.5), BM = add(B, d, 3);
       bare(() => {
-        sh([TL, TR, HR, mid(HR, BR), BR, BL, mid(HL, BL), HL], C.towel, { curv: .35, sw: .9 });
-        ln([mid(HL, BL, .72), mid(HR, BR, .72)], 1, C.towelLine); ln([mid(HL, BL, .82), mid(HR, BR, .82)], .6, C.towelLine);
-        ln([mid(TL, TR), H], .5, '#D8CFBF');                                                                    // fold
+        sh([TL, TR, HR, MR, BR, BM, BL, ML, HL], C.towel, { curv: .45, sw: .9 });
+        ln([mid(ML, BL, .45), mid(M, BM, .45), mid(MR, BR, .45)], 1, C.towelLine); ln([mid(ML, BL, .65), mid(M, BM, .65), mid(MR, BR, .65)], .6, C.towelLine);
+        ln([mid(TL, TR), H], .5, '#D8CFBF');                                                                    // fold over the shoulder
+        ln([mid(H, HR, .5), mid(M, MR, .45), mid(BM, BR, .4)], .4, '#D8CFBF');                                   // a soft crease down its length
       });
     }
     if (bFront) gB = bare(() => tonArm(shB, armB, o.elbB ?? 1, o.handB, o.fistB, o.propB, o.rotB, tt, o.lenB));
